@@ -7,8 +7,8 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="logo-192.png">
 <link rel="apple-touch-icon" href="logo-192.png">
-<title>Shop Sales Comparison Tool · v6.3</title>
-<meta name="app-version" content="6.3">
+<title>Shop Sales Comparison Tool · v6.4</title>
+<meta name="app-version" content="6.4">
 <script src="vendor/exceljs.min.js"></script>
 <script src="vendor/xlsx.full.min.js"></script>
 <script src="xls-writer.js"></script>
@@ -362,6 +362,8 @@
   .ds-img-btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;}
   .ds-toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);z-index:1100;background:var(--ink);color:#fff;padding:11px 18px;border-radius:10px;font-size:13px;font-weight:600;box-shadow:0 10px 30px rgba(0,0,0,.3);max-width:90vw;}
 
+  .btn.saving{background-image:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.28),rgba(255,255,255,0));background-size:200% 100%;animation:svb 1s linear infinite;}
+  @keyframes svb{to{background-position:-200% 0}}
   .ds-pw{position:relative;}
   .ds-pw .ds-input{padding-right:46px;}
   .ds-eye{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:38px;height:38px;border:0;background:transparent;color:var(--ink-soft);cursor:pointer;border-radius:8px;display:flex;align-items:center;justify-content:center;}
@@ -425,7 +427,7 @@
     </div>
     <div class="version-badge">
       <svg viewBox="0 0 24 24"><path d="M12 2 1 21h22L12 2z"/></svg>
-      v6.3
+      v6.4
     </div>
   </header>
 
@@ -584,7 +586,7 @@
 
       <div class="card ds-entry">
         <h2><svg class="icon-sm" viewBox="0 0 24 24"><path d="M3 17.25V21h3.75L17.8 9.94l-3.75-3.75zM20.7 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75z"/></svg>Daily sales entry</h2>
-        <p class="sub">Type Total, POS-1, POS-2 (cash fills itself), then Quantity and Invoices. Press <b>Tab</b> or <b>Enter</b> to move on.</p>
+        <p class="sub">Type Total, then the card amounts (cash fills itself, even if negative), then Quantity and Invoices. <b>Enter</b> / <b>↓</b> next &middot; <b>Shift+Enter</b> / <b>↑</b> back &middot; <b>Ctrl+Enter</b> saves.</p>
         <div class="seg" id="ds-dates" role="radiogroup" aria-label="Sales date"></div>
         <div class="status" id="ds-banner" style="margin-top:12px;"></div>
 
@@ -597,7 +599,8 @@
               <tr class="auto"><td>3</td><td>Total Card</td><td class="p" id="ds-card-p"></td><td class="v" id="ds-card">–</td></tr>
               <tr><td>4</td><td id="ds-pos1-label">Card POS-1</td><td class="p" id="ds-pos1-p"></td><td class="v"><input class="ds-cell" id="ds-pos1" data-k="dec" inputmode="decimal" enterkeyhint="next" autocomplete="off" placeholder="0"></td></tr>
               <tr><td>5</td><td id="ds-pos2-label">Card POS-2</td><td class="p" id="ds-pos2-p"></td><td class="v"><input class="ds-cell" id="ds-pos2" data-k="dec" inputmode="decimal" enterkeyhint="next" autocomplete="off" placeholder="0"></td></tr>
-              <tr><td>6</td><td>Others <small style="color:var(--ink-soft)">(optional)</small></td><td class="p" id="ds-oth-p"></td><td class="v"><input class="ds-cell" id="ds-others" data-k="dec" inputmode="decimal" autocomplete="off" placeholder="0" tabindex="-1"></td></tr>
+              <tr id="ds-pos3-row" hidden><td>6</td><td id="ds-pos3-label">Card (POS-3) POS</td><td class="p" id="ds-pos3-p"></td><td class="v"><input class="ds-cell" id="ds-pos3" data-k="dec" inputmode="decimal" enterkeyhint="next" autocomplete="off" placeholder="0"></td></tr>
+              <tr><td>6</td><td><span id="ds-oth-label">Others</span> <small style="color:var(--ink-soft)">(optional)</small></td><td class="p" id="ds-oth-p"></td><td class="v"><input class="ds-cell" id="ds-others" data-k="dec" inputmode="decimal" autocomplete="off" placeholder="0" tabindex="-1"></td></tr>
               <tr><td>7</td><td>Total Quantity Sold<span style="color:var(--terracotta-dark)">*</span></td><td class="p"></td><td class="v"><input class="ds-cell" id="ds-qty" data-k="int" inputmode="numeric" enterkeyhint="next" autocomplete="off"></td></tr>
               <tr><td>8</td><td>Total Invoices<span style="color:var(--terracotta-dark)">*</span></td><td class="p"></td><td class="v"><input class="ds-cell" id="ds-inv" data-k="int" inputmode="numeric" enterkeyhint="done" autocomplete="off"></td></tr>
             </tbody>
@@ -668,7 +671,7 @@
   <footer>
     <div class="copyright">
       <div class="copyright-main">&copy; 2026 AliAsgar. All rights reserved.</div>
-      <div class="copyright-sub">Shop Sales Comparison &middot; Version 6.3</div>
+      <div class="copyright-sub">Shop Sales Comparison &middot; Version 6.4</div>
     </div>
   </footer>
 
@@ -752,7 +755,7 @@ let lastGeneratedSignature = null;
 let lastGeneratedPreviewData = null;
 
 // ---- v5.0: Excel 97 support + start-up notice ----
-const APP_VERSION = '6.3';
+const APP_VERSION = '6.4';
 const ANNOUNCE_UNTIL = 20261130;              // yyyymmdd, inclusive — compared with the device's local date
 const FORMAT_STORAGE_KEY = 'sscOutputFormat';
 let outputPref = 'auto';                      // 'auto' (match upload) | 'xlsx' | 'xls'
@@ -2251,6 +2254,8 @@ document.getElementById('single-file-btn').addEventListener('click', async () =>
     show(true);
     $('ds-ostripe').hidden = st.shop.country !== 'OMAN'; $('ds-shopname').textContent = st.shop.name; $('ds-country').textContent = st.shop.country + ' · ' + st.shop.currency;
     $('ds-pos1-label').textContent = 'Card (' + st.shop.pos1Label + ') POS'; $('ds-pos2-label').textContent = 'Card (' + st.shop.pos2Label + ') POS';
+    $('ds-pos3-row').hidden = !st.shop.pos3Label; $('ds-pos3-label').textContent = 'Card (' + st.shop.pos3Label + ') POS'; $('ds-oth-label').textContent = st.shop.othersLabel || 'Others';
+    document.querySelectorAll('.ds-sheet tbody tr:not([hidden])').forEach((tr, i) => { tr.cells[0].textContent = i + 1; });
     if (!curDate || !st.dates.some((d) => d.date === curDate)) curDate = st.today;
     renderDates(); if (!o.keepForm) fillForm(curDate); else updateLock();
     renderTable(); clearInterval(timer); timer = setInterval(tick, 20000);
@@ -2265,11 +2270,12 @@ document.getElementById('single-file-btn').addEventListener('click', async () =>
     });
   }
 
-  const IDS = ['ds-total', 'ds-pos1', 'ds-pos2', 'ds-others', 'ds-qty', 'ds-inv'], TAB = ['ds-total', 'ds-pos1', 'ds-pos2', 'ds-qty', 'ds-inv'];
+  const IDS = ['ds-total', 'ds-pos1', 'ds-pos2', 'ds-pos3', 'ds-others', 'ds-qty', 'ds-inv'];
+  const navOrder = () => ['ds-total', 'ds-pos1', 'ds-pos2'].concat(S && S.shop.pos3Label ? ['ds-pos3'] : [], ['ds-qty', 'ds-inv']);   // Others is reached by click
 
   function fillForm(ds) {
-    const d = dayOf(ds), v = d && d.posted ? [d.total, d.pos1, d.pos2, d.others, d.qty, d.inv] : ['', '', '', '', '', ''];
-    IDS.forEach((id, i) => { const x = v[i]; $(id).value = (x === '' || x == null || (i >= 1 && i <= 3 && x === 0)) ? '' : x; $(id).classList.remove('bad'); });
+    const d = dayOf(ds), v = d && d.posted ? [d.total, d.pos1, d.pos2, d.pos3, d.others, d.qty, d.inv] : ['', '', '', '', '', '', ''];
+    IDS.forEach((id, i) => { const x = v[i]; $(id).value = (x === '' || x == null || (i >= 1 && i <= 4 && x === 0)) ? '' : x; $(id).classList.remove('bad'); });
     dirty = false; updateLock(); recalc(); clear('ds-status');
   }
 
@@ -2310,16 +2316,16 @@ document.getElementById('single-file-btn').addEventListener('click', async () =>
   }
 
   const val = (id) => { const s = $(id).value.trim(); return s === '' ? null : Number(s); };
-  const readForm = () => ({ total: val('ds-total'), pos1: val('ds-pos1'), pos2: val('ds-pos2'), others: val('ds-others'), qty: val('ds-qty'), inv: val('ds-inv') });
+  const readForm = () => ({ total: val('ds-total'), pos1: val('ds-pos1'), pos2: val('ds-pos2'), pos3: S.shop.pos3Label ? val('ds-pos3') : null, others: val('ds-others'), qty: val('ds-qty'), inv: val('ds-inv') });
 
   function recalc() {
     const f = readForm(), dp = S.shop.dp, t = f.total, ok = t != null && !isNaN(t);
-    const card = (f.pos1 || 0) + (f.pos2 || 0) + (f.others || 0), cash = ok ? t - card : null;
+    const card = (f.pos1 || 0) + (f.pos2 || 0) + (f.pos3 || 0) + (f.others || 0), cash = ok ? t - card : null;   // cash may be negative
     const d = dayOf(curDate), tgt = d ? d.target : null, ach = ok && tgt ? t / tgt : null;
     const p = (v, base) => ok && base ? pctH(v / base) : '';
     $('ds-cash').textContent = ok ? fmt(cash, dp) : '–'; $('ds-card').textContent = ok ? fmt(card, dp) : '–';
     $('ds-cash-p').innerHTML = p(cash, t); $('ds-card-p').innerHTML = p(card, t);
-    $('ds-pos1-p').innerHTML = p(f.pos1 || 0, card); $('ds-pos2-p').innerHTML = p(f.pos2 || 0, card); $('ds-oth-p').innerHTML = p(f.others || 0, t);
+    $('ds-pos1-p').innerHTML = p(f.pos1 || 0, card); $('ds-pos2-p').innerHTML = p(f.pos2 || 0, card); $('ds-pos3-p').innerHTML = p(f.pos3 || 0, card); $('ds-oth-p').innerHTML = p(f.others || 0, t);
     $('ds-cash').style.color = cash != null && cash < 0 ? 'var(--terracotta-dark)' : '';
     $('ds-s-tgt').textContent = tgt ? fmt(tgt, dp) : 'not set'; $('ds-s-ach').innerHTML = ach != null ? pctH(ach, true) : '–';
     $('ds-s-ipc').textContent = ok && f.inv ? fmt(f.qty / f.inv, 1) : '–'; $('ds-s-atv').textContent = ok && f.inv ? fmt(t / f.inv, dp) : '–'; $('ds-s-asp').textContent = ok && f.qty ? fmt(t / f.qty, dp) : '–';
@@ -2328,13 +2334,15 @@ document.getElementById('single-file-btn').addEventListener('click', async () =>
   }
 
   function renderTable() {
-    const dp = S.shop.dp, head = ['Date', 'Total', 'Cash', 'Card', S.shop.pos1Label, S.shop.pos2Label, 'Others', 'Qty', 'Inv', 'Target', 'Achvd', ''];
+    const dp = S.shop.dp, p3 = !!S.shop.pos3Label, nc = p3 ? 9 : 8;
+    const head = ['Date', 'Total', 'Cash', 'Card', S.shop.pos1Label, S.shop.pos2Label].concat(p3 ? [S.shop.pos3Label] : [], [S.shop.othersLabel || 'Others', 'Qty', 'Inv', 'Target', 'Achvd', '']);
     let h = '<thead><tr>' + head.map((x) => '<th>' + esc(x) + '</th>').join('') + '</tr></thead><tbody>';
     S.days.forEach((d) => {
       const can = editable(d);
-      if (!d.posted) { h += '<tr class="nopost"><td>' + esc(d.label) + '</td><td colspan="8" style="text-align:left;">Not posted</td><td>' + (d.target ? fmt(d.target, dp) : '') + '</td><td></td><td class="act">' + (can ? '<button class="btn btn-primary btn-sm" data-edit="' + d.date + '">Post</button>' : '') + '</td></tr>'; return; }
+      if (!d.posted) { h += '<tr class="nopost"><td>' + esc(d.label) + '</td><td colspan="' + nc + '" style="text-align:left;">Not posted</td><td>' + (d.target ? fmt(d.target, dp) : '') + '</td><td></td><td class="act">' + (can ? '<button class="btn btn-primary btn-sm" data-edit="' + d.date + '">Post</button>' : '') + '</td></tr>'; return; }
       const a = d.ach == null ? '' : '<span class="' + (d.ach >= 1 ? 'pct-up' : 'pct-down') + '">' + (d.ach >= 1 ? '★ ' : '') + pctH(d.ach, true) + '</span>';
-      h += '<tr' + (d.ach >= 1 ? ' class="hit"' : '') + '><td>' + esc(d.label) + '</td><td>' + fmt(d.total, dp) + '</td><td>' + fmt(d.cash, dp) + '</td><td>' + fmt(d.card, dp) + '</td><td>' + fmt(d.pos1, dp) + '</td><td>' + fmt(d.pos2, dp) + '</td><td>' + fmt(d.others, dp) + '</td><td>' + fmt(d.qty, 0) + '</td><td>' + fmt(d.inv, 0) + '</td><td>' + (d.target ? fmt(d.target, dp) : '') + '</td><td>' + a + '</td><td class="act">' +
+      h += '<tr' + (d.ach >= 1 ? ' class="hit"' : '') + '><td>' + esc(d.label) + '</td><td>' + fmt(d.total, dp) + '</td><td>' + fmt(d.cash, dp) + '</td><td>' + fmt(d.card, dp) + '</td><td>' + fmt(d.pos1, dp) + '</td><td>' + fmt(d.pos2, dp) + '</td>' +
+        (p3 ? '<td>' + fmt(d.pos3, dp) + '</td>' : '') + '<td>' + (d.others ? fmt(d.others, dp) : '') + '</td><td>' + fmt(d.qty, 0) + '</td><td>' + fmt(d.inv, 0) + '</td><td>' + (d.target ? fmt(d.target, dp) : '') + '</td><td>' + a + '</td><td class="act">' +
         (can ? '<button class="btn btn-ghost btn-sm" data-edit="' + d.date + '">Edit</button> ' : '<span class="ds-lock">🔒</span> ') + '<button class="btn btn-accent btn-sm" data-img="' + d.date + '">Image</button></td></tr>';
     });
     $('ds-table').innerHTML = h + '</tbody>';
@@ -2348,14 +2356,13 @@ document.getElementById('single-file-btn').addEventListener('click', async () =>
     for (const [k, id, nm] of [['total', 'ds-total', 'Total sales'], ['qty', 'ds-qty', 'Total quantity'], ['inv', 'ds-inv', 'Total invoices']]) {
       if (f[k] == null || isNaN(f[k])) { $(id).classList.add('bad'); $(id).focus(); return say('ds-status', nm + ' is required.', 'error'); }
     }
-    if ((f.pos1 || 0) + (f.pos2 || 0) + (f.others || 0) > f.total + 0.0005) return say('ds-status', 'POS-1 + POS-2 + Others cannot be more than Total sales.', 'error');
     if (f.total > 0 && (f.qty < 1 || f.inv < 1)) return say('ds-status', 'Quantity and invoices must be at least 1 when there are sales.', 'error');
 
     // start the clipboard write NOW (inside the tap) with a blob that arrives after the save — keeps the browser's permission
     let resolveB, rejectB; const blobP = new Promise((res, rej) => { resolveB = res; rejectB = rej; });
     let copyP = null; try { if (navigator.clipboard && window.ClipboardItem) { copyP = navigator.clipboard.write([new ClipboardItem({ 'image/png': blobP })]); copyP.catch(() => {}); } } catch (e) { copyP = null; }
 
-    busy = true; $('ds-save').disabled = true; $('ds-save').lastChild.textContent = 'Saving…'; clear('ds-status');
+    busy = true; $('ds-save').disabled = true; $('ds-save').classList.add('saving'); $('ds-save').lastChild.textContent = 'Saving…'; clear('ds-status');
     try {
       const r = await api({ action: 'save', token: TOKEN, entry: Object.assign({ date: curDate }, f) });
       skew = r.serverNow - Date.now();
@@ -2368,7 +2375,7 @@ document.getElementById('single-file-btn').addEventListener('click', async () =>
       if (copyP) copyP.then(() => say('ds-img-status', '✔ Image copied &mdash; open WhatsApp and paste it.', 'success')).catch(() => say('ds-img-status', 'Tap <b>Copy image</b>, then paste in WhatsApp.', 'info'));
       if (r.day.ach != null && r.day.ach >= 1) celebrate(r.day);
     } catch (e) { rejectB(e); busy = false; fail(e, 'ds-status'); }
-    $('ds-save').lastChild.textContent = 'Save sales'; updateLock();
+    $('ds-save').classList.remove('saving'); $('ds-save').lastChild.textContent = 'Save sales'; updateLock();
   }
 
   // ---------------------------------------------------------------- report image — Sara Brand (UAE teal · Oman green + flag)
@@ -2377,8 +2384,8 @@ document.getElementById('single-file-btn').addEventListener('click', async () =>
   const rr = (x, px, py, w, h, r, fill, stroke, lw) => { x.beginPath(); if (x.roundRect) x.roundRect(px, py, w, h, r); else x.rect(px, py, w, h); if (fill) { x.fillStyle = fill; x.fill(); } if (stroke) { x.strokeStyle = stroke; x.lineWidth = lw || 1; x.stroke(); } };
   const star = (x, cx, cy, r, fill) => { x.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, q = i % 2 ? r * .45 : r; x.lineTo(cx + Math.cos(a) * q, cy + Math.sin(a) * q); } x.closePath(); x.fillStyle = fill; x.fill(); };
   const PAL = {
-    UAE:  { main: '#0E5C6B', mid: '#1C8296', accent: '#E2603A', accentDk: '#B5462A', light: '#DCEFF1', sand: '#FBF5E9', tint: '#F1E7D2', line: '#DCD2BC' },
-    OMAN: { main: '#0A5F4E', mid: '#1F8A72', accent: '#E2603A', accentDk: '#B5462A', light: '#DCEFE6', sand: '#F5F6E8', tint: '#EEEAD0', line: '#D6D6B8' }
+    UAE:  { main: '#0E5C6B', mid: '#1C8296', accent: '#E2603A', accentTx: '#E2603A', accentDk: '#B5462A', tag: '#E2603A', oth: '#F4B740', light: '#DCEFF1', sand: '#FBF5E9', tint: '#F1E7D2', line: '#DCD2BC' },
+    OMAN: { main: '#17375E', mid: '#2F6DB5', accent: '#E2A72E', accentTx: '#B07D12', accentDk: '#9A6B0C', tag: '#C98A12', oth: '#8FA3BF', light: '#DDE8F5', sand: '#F3F6FA', tint: '#E8ECF2', line: '#CBD5E1' }
   };
   const INK = '#16302F', SOFT = '#4C6663', GOLD = '#F4B740', GREEN = '#1c9b4a';
 
@@ -2410,21 +2417,23 @@ document.getElementById('single-file-btn').addEventListener('click', async () =>
     } else { T(x, 'SARA · DAILY SALES', 30, 40, F('bold', 11), P.accentDk); T(x, sh.name.toUpperCase(), 30, 66, F('bold', 26), P.main); }
     T(x, m.label, W - 30, 44, F('bold', 16), P.main, 'right'); T(x, sh.country + ' · ' + time, W - 30, 66, F('', 12), SOFT, 'right');
     x.fillStyle = P.main; x.fillRect(30, 86, W - 60, 3); x.fillStyle = P.accent; x.fillRect(30, 86, 70, 3);
-    const cw = (W - 70) / 2, t = m.total || 1, cardSum = (m.pos1 || 0) + (m.pos2 || 0);
+    const cw = (W - 70) / 2, t = m.total || 1, cardSum = (m.pos1 || 0) + (m.pos2 || 0) + (m.pos3 || 0), hasO = !!m.others;
     rr(x, 30, 104, cw, 160, 12, '#fff', P.line); T(x, 'TOTAL SALES (' + sh.currency + ')', 46, 124, F('bold', 10), SOFT); T(x, fmt(m.total, dp), 46, 156, F('bold', 30), P.main);
-    const seg = [[m.cash, P.mid], [cardSum, P.accent], [m.others, GOLD]], bw = cw - 32; let sx = 46;
-    rr(x, 46, 176, bw, 12, 6, '#E3EAEC'); seg.forEach((s) => { const w = bw * Math.max(0, s[0] || 0) / t; if (w > 0) { x.fillStyle = s[1]; x.fillRect(sx, 176, w, 12); sx += w; } });
-    [['Cash', m.cash, m.cashPct, P.mid], ['Card POS', cardSum, cardSum / t, P.accent], ['Others', m.others, m.othersPct, GOLD]].forEach((r, i) => {
+    const seg = [[m.cash, P.mid], [cardSum, P.accent], [m.others, P.oth]], bw = cw - 32, den = Math.max(t, seg.reduce((q, s2) => q + Math.max(0, s2[0] || 0), 0)); let sx = 46;
+    rr(x, 46, 176, bw, 12, 6, '#E3EAEC'); seg.forEach((s2) => { const w = bw * Math.max(0, s2[0] || 0) / den; if (w > 0) { x.fillStyle = s2[1]; x.fillRect(sx, 176, w, 12); sx += w; } });
+    const legend = [['Cash', m.cash, m.cashPct, P.mid], ['Card POS', cardSum, cardSum / t, P.accent]]; if (hasO) legend.push([sh.othersLabel || 'Others', m.others, m.othersPct, P.oth]);
+    legend.forEach((r, i) => {
       const y = 208 + 18 * i; rr(x, 46, y - 4, 8, 8, 2, r[3]); T(x, r[0], 62, y, F('', 12), INK);
-      T(x, fmt(r[1], dp), 30 + cw - 16 - 64, y, F('bold', 12), INK, 'right'); drawPct(x, r[2], 30 + cw - 16, y, 12, INK, 'right', false);
+      T(x, fmt(r[1], dp), 30 + cw - 16 - 64, y, F('bold', 12), r[1] < 0 ? P.accentDk : INK, 'right'); drawPct(x, r[2], 30 + cw - 16, y, 12, INK, 'right', false);
     });
     const rx = 40 + cw; rr(x, rx, 104, cw, 160, 12, ok ? '#E1F0E4' : '#fff', ok ? GREEN : P.line, ok ? 2 : 1);
     T(x, 'TARGET', rx + 16, 124, F('bold', 10), SOFT); T(x, m.target ? fmt(m.target, dp) : 'not set', rx + 16, 148, F('bold', 20), INK);
-    T(x, 'ACHIEVED', rx + 16, 178, F('bold', 10), SOFT); drawPct(x, a, rx + 16, 208, 34, ok ? GREEN : P.accent, 'left', true);
+    T(x, 'ACHIEVED', rx + 16, 178, F('bold', 10), SOFT); drawPct(x, a, rx + 16, 208, 34, ok ? GREEN : P.accentTx, 'left', true);
     rr(x, rx + 16, 236, cw - 32, 10, 5, '#E3EAEC'); if (a != null) rr(x, rx + 16, 236, Math.max(10, (cw - 32) * Math.min(a, 1)), 10, 5, ok ? GREEN : P.accent);
     if (ok) star(x, rx + cw - 34, 196, 18, GOLD); else if (m.target) T(x, fmt(Math.max(0, m.target - m.total), dp) + ' to go', rx + cw - 16, 148, F('', 11), SOFT, 'right');
     const mini = (px, py, w, lab, v) => { rr(x, px, py, w, 60, 10, P.tint); T(x, lab, px + 12, py + 18, F('bold', 10), SOFT); T(x, v, px + 12, py + 42, F('bold', 17), INK); };
-    const w3 = (W - 60 - 20) / 3; [[sh.pos1Label + ' POS', fmt(m.pos1, dp)], [sh.pos2Label + ' POS', fmt(m.pos2, dp)], ['OTHERS', fmt(m.others, dp)]].forEach((r, i) => mini(30 + i * (w3 + 10), 278, w3, r[0], r[1]));
+    const tl = [[sh.pos1Label + ' POS', fmt(m.pos1, dp)], [sh.pos2Label + ' POS', fmt(m.pos2, dp)]]; if (sh.pos3Label) tl.push([sh.pos3Label + ' POS', fmt(m.pos3, dp)]); if (hasO) tl.push([(sh.othersLabel || 'Others').toUpperCase(), fmt(m.others, dp)]);
+    const wn = (W - 60 - 10 * (tl.length - 1)) / tl.length; tl.forEach((r, i) => mini(30 + i * (wn + 10), 278, wn, r[0], r[1]));
     const w5 = (W - 60 - 40) / 5; [['QTY', fmt(m.qty, 0)], ['INVOICES', fmt(m.inv, 0)], ['IPC', fmt(m.ipc, 1)], ['ATV', fmt(m.atv, dp)], ['ASP', fmt(m.asp, dp)]].forEach((r, i) => { const px = 30 + i * (w5 + 10); rr(x, px, 350, w5, 56, 10, P.light); T(x, r[0], px + 10, 368, F('bold', 9), P.mid); T(x, r[1], px + 10, 390, F('bold', 15), P.main); });
     if (wk) drawWeeks(x, W, 424, wk, P, dp, m.date);
     return c;
@@ -2449,7 +2458,7 @@ document.getElementById('single-file-btn').addEventListener('click', async () =>
         T(x, 'ACHIEVED', px + cw / 2, py + ch - 7.5, F('bold', 9), INK, 'center');
       }
       x.globalAlpha = 1;
-      if (k.state === 'now') { rr(x, px + 8, py - 6, 58, 12, 6, P.accent); T(x, 'THIS WEEK', px + 37, py, F('bold', 8), '#fff', 'center'); }
+      if (k.state === 'now') { rr(x, px + 8, py - 6, 58, 12, 6, P.tag); T(x, 'THIS WEEK', px + 37, py, F('bold', 8), '#fff', 'center'); }
     });
   }
 
@@ -2519,17 +2528,23 @@ document.getElementById('single-file-btn').addEventListener('click', async () =>
   $('ds-logout').addEventListener('click', () => logout());
   $('ds-save').addEventListener('click', doSave);
   $('ds-img-btn').addEventListener('click', () => openSaved(curDate));
-  IDS.forEach((id) => {                                            // plain text inputs: no spinners, arrow keys and wheel can't change values
+  IDS.forEach((id) => {                                            // plain text inputs: no spinners, so nothing can change a value by accident
     const el = $(id), dec = el.dataset.k === 'dec';
     el.addEventListener('input', () => { let v = el.value.replace(dec ? /[^0-9.]/g : /\D/g, ''); if (dec) { const i = v.indexOf('.'); if (i >= 0) v = v.slice(0, i + 1) + v.slice(i + 1).replace(/\./g, '').slice(0, 3); } el.value = v; dirty = true; warm(); el.classList.remove('bad'); recalc(); });
     el.addEventListener('keydown', (e) => {
-      if (e.key === 'ArrowUp' || e.key === 'ArrowDown') e.preventDefault();
-      if (e.key === 'Enter') { e.preventDefault(); const i = TAB.indexOf(id); if (i >= 0 && i < TAB.length - 1) $(TAB[i + 1]).focus(); else $('ds-save').focus(); }
+      if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); doSave(); return; }
+      const down = e.key === 'ArrowDown' || (e.key === 'Enter' && !e.shiftKey), up = e.key === 'ArrowUp' || (e.key === 'Enter' && e.shiftKey);
+      if (!down && !up) return;
+      e.preventDefault(); const o = navOrder(); let i = o.indexOf(id);
+      if (i < 0) i = o.indexOf(down ? 'ds-qty' : (S.shop.pos3Label ? 'ds-pos3' : 'ds-pos2')) + (down ? -1 : 1);      // from the optional cell: ↓ goes to Quantity, ↑ to the last card
+      const n = down ? i + 1 : i - 1; if (n >= 0 && n < o.length) $(o[n]).focus(); else if (down) $('ds-save').focus();
     });
     el.addEventListener('focus', () => el.select());
     el.addEventListener('mouseup', (e) => { if (el.dataset.sel !== '1') { el.dataset.sel = '1'; e.preventDefault(); } });
     el.addEventListener('blur', () => { el.dataset.sel = ''; });
   });
+  document.addEventListener('keydown', (e) => { if ((e.ctrlKey || e.metaKey) && e.key === 'Enter' && S && !$('ds-app').hidden && !e.defaultPrevented) { e.preventDefault(); doSave(); } });
+  setInterval(() => { if (TOKEN && !document.hidden) { try { fetch(API_URL, { mode: 'no-cors' }).catch(() => {}); } catch (e) {} } }, 150000);   // keeps the Google script awake so a save never waits for a cold start
   $('ds-table').addEventListener('click', (e) => {
     const b = e.target.closest('button'); if (!b) return;
     if (b.dataset.edit) { curDate = b.dataset.edit; renderDates(); fillForm(curDate); $('ds-app').scrollIntoView({ behavior: 'smooth' }); } else if (b.dataset.img) openSaved(b.dataset.img);
