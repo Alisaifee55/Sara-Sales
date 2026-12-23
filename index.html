@@ -7,7 +7,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="logo-192.png">
 <link rel="apple-touch-icon" href="logo-192.png">
-<title>Shop Sales Comparison Tool · v6.4</title>
+<title>Shop Sales Comparison Tool · v6.5</title>
 <meta name="app-version" content="6.4">
 <script src="vendor/exceljs.min.js"></script>
 <script src="vendor/xlsx.full.min.js"></script>
@@ -195,6 +195,9 @@
   .chip.chip-a.selected{background:var(--terracotta);border-color:var(--terracotta);color:#fff;}
   .chip.chip-b:hover{border-color:var(--sea);color:var(--sea-deep);background:var(--sea-light);}
   .chip.chip-b.selected{background:var(--sea-deep);border-color:var(--sea-deep);color:#fff;}
+  .chip.chip-c:hover{border-color:#5E2B4F;color:#5E2B4F;background:#F3E6EF;}
+  .chip.chip-c.selected{background:#5E2B4F;border-color:#5E2B4F;color:#fff;}
+  .ostripe.kw{background:linear-gradient(#000,#000) left/5px 100% no-repeat,linear-gradient(#007A3D 33.3%,#fff 33.3% 66.6%,#CE1126 66.6%);}
   .add-new-row{margin-top:10px;}
   .chip.new-code{border-style:dashed;display:inline-flex;align-items:center;gap:6px;color:var(--terracotta-dark);border-color:var(--terracotta);background:#FDEEE7;}
   .chip.new-code:hover{background:#FBDDD0;color:var(--terracotta-dark);}
@@ -427,7 +430,7 @@
     </div>
     <div class="version-badge">
       <svg viewBox="0 0 24 24"><path d="M12 2 1 21h22L12 2z"/></svg>
-      v6.4
+      v6.5
     </div>
   </header>
 
@@ -503,6 +506,7 @@
           <div class="chip-row" id="chip-row-a"></div>
           <div class="chip-divider"></div>
           <div class="chip-row" id="chip-row-b"></div>
+          <div class="chip-row" id="chip-row-c"></div>
           <div class="add-new-row">
             <button type="button" class="chip new-code" id="add-new-toggle">
               <svg class="icon-sm" viewBox="0 0 24 24"><path d="M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6z"/></svg>
@@ -728,7 +732,8 @@ const MISC_CONTR_THRESHOLD = 0.01; // 1%
 
 const SHOP_CODES_A = ['TO','NS','HS','SA','MM'];
 const SHOP_CODES_B = ['NF','AK','SB','QCC','CCM','SCC','NQ'];
-const SHOP_CODES = [...SHOP_CODES_A, ...SHOP_CODES_B];
+const SHOP_CODES_C = ['MJ','SM','SS','AV','KS','KH','QS','BE','ZS','SR','IR','HH','SH','JS','WM'];
+const SHOP_CODES = [...SHOP_CODES_A, ...SHOP_CODES_B, ...SHOP_CODES_C];
 
 const CONTR_THRESHOLD = 0.015; // 1.5 percentage points
 
@@ -921,6 +926,8 @@ function renderShopChips() {
   const rowB = document.getElementById('chip-row-b');
   rowA.innerHTML = '';
   rowB.innerHTML = '';
+  const rowC = document.getElementById('chip-row-c');
+  rowC.innerHTML = '';
 
   const buildChip = (code, accentClass) => {
     const chip = document.createElement('button');
@@ -933,6 +940,7 @@ function renderShopChips() {
 
   SHOP_CODES_A.forEach(code => rowA.appendChild(buildChip(code, 'chip-a')));
   SHOP_CODES_B.forEach(code => rowB.appendChild(buildChip(code, 'chip-b')));
+  SHOP_CODES_C.forEach(code => rowC.appendChild(buildChip(code, 'chip-c')));
 
   if (customShopCode && !SHOP_CODES.includes(customShopCode)) {
     rowB.appendChild(buildChip(customShopCode, 'chip-b new-code'));
@@ -2252,7 +2260,7 @@ document.getElementById('single-file-btn').addEventListener('click', async () =>
     o = o || {}; S = st; skew = o.skew != null ? o.skew : st.serverNow - Date.now();
     if (!o.cached) { try { localStorage.setItem(CACHE_KEY, JSON.stringify({ state: st, skew })); } catch (e) {} }
     show(true);
-    $('ds-ostripe').hidden = st.shop.country !== 'OMAN'; $('ds-shopname').textContent = st.shop.name; $('ds-country').textContent = st.shop.country + ' · ' + st.shop.currency;
+    $('ds-ostripe').hidden = st.shop.country === 'UAE'; $('ds-ostripe').classList.toggle('kw', st.shop.country === 'KUWAIT'); $('ds-shopname').textContent = st.shop.name; $('ds-country').textContent = st.shop.country + ' · ' + st.shop.currency;
     $('ds-pos1-label').textContent = 'Card (' + st.shop.pos1Label + ') POS'; $('ds-pos2-label').textContent = 'Card (' + st.shop.pos2Label + ') POS';
     $('ds-pos3-row').hidden = !st.shop.pos3Label; $('ds-pos3-label').textContent = 'Card (' + st.shop.pos3Label + ') POS'; $('ds-oth-label').textContent = st.shop.othersLabel || 'Others';
     document.querySelectorAll('.ds-sheet tbody tr:not([hidden])').forEach((tr, i) => { tr.cells[0].textContent = i + 1; });
@@ -2385,7 +2393,8 @@ document.getElementById('single-file-btn').addEventListener('click', async () =>
   const star = (x, cx, cy, r, fill) => { x.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, q = i % 2 ? r * .45 : r; x.lineTo(cx + Math.cos(a) * q, cy + Math.sin(a) * q); } x.closePath(); x.fillStyle = fill; x.fill(); };
   const PAL = {
     UAE:  { main: '#0E5C6B', mid: '#1C8296', accent: '#E2603A', accentTx: '#E2603A', accentDk: '#B5462A', tag: '#E2603A', oth: '#F4B740', light: '#DCEFF1', sand: '#FBF5E9', tint: '#F1E7D2', line: '#DCD2BC' },
-    OMAN: { main: '#17375E', mid: '#2F6DB5', accent: '#E2A72E', accentTx: '#B07D12', accentDk: '#9A6B0C', tag: '#C98A12', oth: '#8FA3BF', light: '#DDE8F5', sand: '#F3F6FA', tint: '#E8ECF2', line: '#CBD5E1' }
+    OMAN: { main: '#17375E', mid: '#2F6DB5', accent: '#E2A72E', accentTx: '#B07D12', accentDk: '#9A6B0C', tag: '#C98A12', oth: '#8FA3BF', light: '#DDE8F5', sand: '#F3F6FA', tint: '#E8ECF2', line: '#CBD5E1' },
+    KUWAIT: { main: '#5E2B4F', mid: '#8A4A78', accent: '#D9A441', accentTx: '#9A6B0C', accentDk: '#7A3A67', tag: '#B5832A', oth: '#B9A0B2', light: '#F3E6EF', sand: '#FAF5F8', tint: '#F1E6EE', line: '#DCC8D6' }
   };
   const INK = '#16302F', SOFT = '#4C6663', GOLD = '#F4B740', GREEN = '#1c9b4a';
 
@@ -2401,17 +2410,18 @@ document.getElementById('single-file-btn').addEventListener('click', async () =>
   }
 
   function drawReport(m) {
-    const sh = S.shop, dp = sh.dp, P = PAL[sh.country] || PAL.UAE, ok = m.ach != null && m.ach >= 1, a = m.ach, off = ok ? 36 : 0, K = 3, W = 600, wk = weeksFor(m.date), H = 446 + (wk ? 118 : 0) + off;
+    const sh = S.shop, kw = sh.country === 'KUWAIT', dp = kw ? 0 : sh.dp, P = PAL[sh.country] || PAL.UAE, ok = m.ach != null && m.ach >= 1, a = m.ach, off = ok ? 36 : 0, K = 3, W = 600, wk = weeksFor(m.date), H = 446 + (wk ? 118 : 0) + off;
     const time = m.updatedLabel || timeLbl(nowMs());
     const c = document.createElement('canvas'); c.width = W * K; c.height = H * K; const x = c.getContext('2d'); x.scale(K, K);
     x.fillStyle = P.sand; x.fillRect(0, 0, W, H); rr(x, 10, 10, W - 20, H - 20, 16, null, ok ? GOLD : P.line, ok ? 4 : 2);
     if (ok) { x.save(); x.beginPath(); if (x.roundRect) x.roundRect(12, 12, W - 24, H - 24, 14); else x.rect(12, 12, W - 24, H - 24); x.clip(); x.fillStyle = GOLD; x.fillRect(12, 12, W - 24, 32); x.restore(); star(x, W / 2 - 100, 28, 9, INK); star(x, W / 2 + 100, 28, 9, INK); T(x, 'TARGET ACHIEVED', W / 2, 28, F('bold', 15), INK, 'center'); x.translate(0, off); }
-    if (sh.country === 'OMAN') {                // Oman: name sits in a white cell with a red / white / green stripe block on its left
+    if (sh.country === 'OMAN' || kw) {          // Kuwait: green / white / red with black hoist. Oman: name sits in a white cell with a red / white / green stripe block on its left
       const nm = sh.name.toUpperCase(); x.font = F('bold', 24); const cw0 = 14 + 14 + x.measureText(nm).width + 16;
       T(x, 'SARA · DAILY SALES', 30, 33, F('bold', 11), P.accentDk);
       x.save(); x.beginPath(); if (x.roundRect) x.roundRect(30, 43, cw0, 38, 8); else x.rect(30, 43, cw0, 38); x.clip();
       x.fillStyle = '#fff'; x.fillRect(30, 43, cw0, 38);
-      x.fillStyle = '#C8202F'; x.fillRect(30, 43, 14, 12.67); x.fillStyle = '#0B6B3F'; x.fillRect(30, 43 + 25.33, 14, 12.67);
+      x.fillStyle = kw ? '#007A3D' : '#C8202F'; x.fillRect(30, 43, 14, 12.67); x.fillStyle = kw ? '#CE1126' : '#0B6B3F'; x.fillRect(30, 43 + 25.33, 14, 12.67);
+      if (kw) { x.fillStyle = '#000'; x.beginPath(); x.moveTo(30, 43); x.lineTo(35, 55.67); x.lineTo(35, 68.33); x.lineTo(30, 81); x.closePath(); x.fill(); }
       x.strokeStyle = P.line; x.lineWidth = .8; x.beginPath(); x.moveTo(44, 43); x.lineTo(44, 81); x.stroke(); x.restore();
       rr(x, 30, 43, cw0, 38, 8, null, P.line, 1); T(x, nm, 58, 63, F('bold', 24), P.main);
     } else { T(x, 'SARA · DAILY SALES', 30, 40, F('bold', 11), P.accentDk); T(x, sh.name.toUpperCase(), 30, 66, F('bold', 26), P.main); }
